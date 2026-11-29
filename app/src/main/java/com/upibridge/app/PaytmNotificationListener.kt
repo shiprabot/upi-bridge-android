@@ -15,7 +15,7 @@ class PaytmNotificationListener : NotificationListenerService() {
     private val seen = LinkedHashMap<String, Long>()
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName !in PAYTM_PACKAGES) return
+        if (!sbn.packageName.contains("paytm", ignoreCase = true)) return
         val ex = sbn.notification.extras
         val text = listOfNotNull(
             ex.getCharSequence("android.title"),

@@ -134,7 +134,10 @@ class MainActivity : Activity() {
     private fun refresh() {
         val running = Bus.running
         toggleButton.text = if (running) "STOP BRIDGE" else "START BRIDGE"
-        toggleButton.setBackgroundColor(if (running) Color.parseColor("#C62828") else Color.parseColor("#2E7D32"))
+        toggleButton.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = 16f * resources.displayMetrics.density
+            setColor(if (running) Color.parseColor("#DC2626") else Color.parseColor("#059669"))
+        }
 
         val now = System.currentTimeMillis()
         when {

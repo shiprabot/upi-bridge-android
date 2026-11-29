@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F4F6FB</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#0F172A</color>
+    <color name="muted">#64748B</color>
+    <color name="line">#E2E8F0</color>
+    <color name="brand">#4F46E5</color>
+    <color name="btn2">#EEF0FF</color>
+    <color name="logbg">#0F172A</color>
+    <color name="logtext">#C7F9D4</color>
+</resources>

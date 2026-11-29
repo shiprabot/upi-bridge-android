@@ -2,96 +2,143 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="UPI Bridge"
-        android:textColor="#111111"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/urlInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Worker URL (https://upi-gateway.xxx.workers.dev)"
-        android:inputType="textUri"
-        android:maxLines="1" />
-
-    <EditText
-        android:id="@+id/secretInput"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Bridge Secret Key"
-        android:inputType="textPassword"
-        android:maxLines="1" />
-
-    <Button
-        android:id="@+id/toggleButton"
-        android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:layout_marginTop="8dp"
-        android:text="START BRIDGE"
-        android:textColor="#FFFFFF"
-        android:textSize="20sp"
+        android:textColor="@color/ink"
+        android:textSize="26sp"
         android:textStyle="bold" />
 
     <TextView
-        android:id="@+id/statusText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingTop="10dp"
-        android:paddingBottom="6dp"
-        android:text="OFFLINE"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
-    <Button
-        android:id="@+id/batteryButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Allow background running (ignore battery optimization)" />
-
-    <Button
-        android:id="@+id/notifButton"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Enable payment detection (notification access)" />
-
-    <TextView
-        android:id="@+id/paytmStatusText"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingTop="10dp"
-        android:paddingBottom="4dp"
-        android:text="Not synced yet - tap &quot;Login Paytm Business&quot; below"
+        android:layout_marginBottom="14dp"
+        android:text="Auto-confirms Paytm payments for your gateway"
+        android:textColor="@color/muted"
         android:textSize="13sp" />
 
-    <Button
-        android:id="@+id/paytmButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Login Paytm Business" />
+        android:layout_marginTop="0dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+        <EditText
+            android:id="@+id/urlInput"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="0dp"
+            android:background="@drawable/bg_input"
+            android:hint="Worker URL (https://upi-gateway.xxx.workers.dev)"
+            android:inputType="textUri"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+        <EditText
+            android:id="@+id/secretInput"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_input"
+            android:hint="Bridge Secret Key"
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/ink"
+            android:textSize="14sp" />
+        <Button
+            android:id="@+id/toggleButton"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="12dp"
+            android:text="START BRIDGE"
+            android:textColor="#FFFFFF"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="10dp"
+            android:text="OFFLINE"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="14dp">
+        <Button
+            android:id="@+id/notifButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:background="@drawable/bg_btn"
+            android:minHeight="46dp"
+            android:text="Enable payment detection (notification access)"
+            android:textColor="@color/brand"
+            android:textSize="13sp" />
+        <Button
+            android:id="@+id/batteryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_btn"
+            android:minHeight="46dp"
+            android:text="Allow background running (ignore battery optimization)"
+            android:textColor="@color/brand"
+            android:textSize="13sp" />
+        <TextView
+            android:id="@+id/paytmStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="10dp"
+            android:paddingBottom="2dp"
+            android:text="Not synced yet - tap &quot;Login Paytm Business&quot; below"
+            android:textColor="@color/muted"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/paytmButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:background="@drawable/bg_btn"
+            android:minHeight="46dp"
+            android:text="Login Paytm Business"
+            android:textColor="@color/brand"
+            android:textSize="13sp" />
+    </LinearLayout>
 
     <ScrollView
         android:id="@+id/logScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
-        android:background="#101418">
+        android:background="@drawable/bg_log">
 
         <TextView
             android:id="@+id/logView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:textColor="#C8E6C9"
-            android:textIsSelectable="true"
-            android:textSize="11sp"
+            android:padding="14dp"
+            android:textColor="@color/logtext"
+            android:textSize="12sp"
             android:typeface="monospace" />
     </ScrollView>
 </LinearLayout>

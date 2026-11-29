@@ -28,10 +28,10 @@ class PaytmNotificationListener : NotificationListenerService() {
         val amount = AMOUNT.find(text)?.groupValues?.get(1)?.replace(",", "")?.toDoubleOrNull() ?: return
         val utr = UTR.find(text)?.groupValues?.get(1) ?: ""
 
-        val key = "${sbn.key}|$text"
+        val key = "$amount|$utr"
         val now = System.currentTimeMillis()
         synchronized(seen) {
-            if (seen[key]?.let { now - it < 60000 } == true) return
+            if (seen[key]?.let { now - it < 20000 } == true) return
             seen[key] = now
             if (seen.size > 200) seen.remove(seen.keys.first())
         }

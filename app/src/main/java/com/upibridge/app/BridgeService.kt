@@ -51,6 +51,10 @@ class BridgeService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        try {   // revive the notification listener if Android detached it
+            android.service.notification.NotificationListenerService.requestRebind(
+                android.content.ComponentName(this, PaytmNotificationListener::class.java))
+        } catch (e: Exception) { }
         if (!alive) {
             alive = true
             Bus.running = true
@@ -186,7 +190,7 @@ class BridgeService : Service() {
     private fun money(v: Double) = String.format(Locale.US, "%.2f", v)
 
     /** Logs a line for an order only when its state changes (or every 30 seconds), so the log stays readable. */
-    private fun noteUnused(o: Pending, key: String, msg: String) {
+    private fun note(o: Pending, key: String, msg: String) {
         val now = System.currentTimeMillis()
         val prev = lastLogged[o.orderId]
         if (prev == null || prev.first != key || now - prev.second > 30000) {

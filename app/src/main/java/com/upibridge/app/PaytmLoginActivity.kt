@@ -5,6 +5,14 @@ import android.app.Activity
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Handler
+import android.os.Looper
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.MultiFormatReader
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
@@ -38,6 +46,48 @@ class PaytmLoginActivity : Activity() {
 
     private var detectedVpa: String? = null
     private var detectedName: String? = null
+    private var detectedMid: String? = null
+    private var autoSynced = false
+    private val handler = Handler(Looper.getMainLooper())
+    private val scanner = object : Runnable {
+        override fun run() {
+            if (isFinishing) return
+            webView.evaluateJavascript(DETECT_JS, null)   // SPA pages render late: keep re-scanning
+            scanQr()
+            handler.postDelayed(this, 2500)
+        }
+    }
+
+    /** The UPI ID under the Paytm QR is part of the QR image, not page text, so decode the QR itself. */
+    private fun scanQr() {
+        if (detectedVpa != null && detectedMid != null) return
+        try {
+            val w = webView.width; val h = webView.height
+            if (w <= 0 || h <= 0) return
+            val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            webView.draw(Canvas(bmp))
+            val px = IntArray(w * h)
+            bmp.getPixels(px, 0, w, 0, 0, w, h)
+            val res = MultiFormatReader().decode(BinaryBitmap(HybridBinarizer(RGBLuminanceSource(w, h, px))))
+            val q = android.net.Uri.parse(res.text)
+            if (q.scheme.equals("upi", true)) {
+                q.getQueryParameter("pa")?.let { onFound(it, q.getQueryParameter("pn") ?: "", q.getQueryParameter("mid")) }
+            }
+        } catch (e: Exception) { /* no QR on screen yet */ }
+    }
+
+    private fun onFound(vpa: String, name: String, mid: String?) {
+        runOnUiThread {
+            if (vpa.isNotBlank() && vpa != detectedVpa) {
+                detectedVpa = vpa; detectedName = name
+                vpaView.text = "Detected UPI ID: $vpa"
+                Bus.log("Auto-detected UPI ID: $vpa")
+            }
+            if (!mid.isNullOrBlank() && midInput.text.isNullOrBlank()) { detectedMid = mid; midInput.setText(mid) }
+            maybeEnableSync()
+            if (!autoSynced && detectedVpa != null) { autoSynced = true; doSync() }
+        }
+    }
 
     private val prefs by lazy { getSharedPreferences("bridge", Context.MODE_PRIVATE) }
 
@@ -49,13 +99,7 @@ class PaytmLoginActivity : Activity() {
                     val j = JSONObject(json)
                     val vpa = j.optString("vpa").trim()
                     val name = j.optString("name").trim()
-                    if (vpa.isNotEmpty() && vpa != detectedVpa) {
-                        detectedVpa = vpa
-                        detectedName = name
-                        vpaView.text = "Detected UPI ID: $vpa"
-                        Bus.log("Login screen detected UPI ID: $vpa")
-                        maybeEnableSync()
-                    }
+                    if (vpa.isNotEmpty()) onFound(vpa, name, j.optString("mid").ifBlank { null })
                 } catch (e: Exception) {
                     // ignore malformed detection payloads
                 }
@@ -105,7 +149,7 @@ class PaytmLoginActivity : Activity() {
         bottomInner.addView(vpaView)
 
         midInput = EditText(this).apply {
-            hint = "Merchant ID (MID) - from Paytm Business > Settings > Profile"
+            hint = "Merchant ID (optional - auto-filled if found)"
         }
         bottomInner.addView(midInput)
 
@@ -124,6 +168,7 @@ class PaytmLoginActivity : Activity() {
 
         setContentView(root)
         webView.loadUrl("https://business.paytm.com/")
+        handler.postDelayed(scanner, 3000)
 
         midInput.setText(prefs.getString("paytm_mid", ""))
         midInput.addTextChangedListener(object : android.text.TextWatcher {
@@ -134,7 +179,7 @@ class PaytmLoginActivity : Activity() {
     }
 
     private fun maybeEnableSync() {
-        syncButton.isEnabled = detectedVpa != null && midInput.text.toString().trim().length >= 6
+        syncButton.isEnabled = detectedVpa != null
     }
 
     private fun doSync() {
@@ -178,6 +223,7 @@ class PaytmLoginActivity : Activity() {
     private fun mask(mid: String) = if (mid.length > 6) mid.take(3) + "***" + mid.takeLast(3) else "***"
 
     override fun onDestroy() {
+        handler.removeCallbacks(scanner)
         (webView.parent as? android.view.ViewGroup)?.removeView(webView)
         webView.destroy()
         super.onDestroy()
@@ -213,7 +259,8 @@ class PaytmLoginActivity : Activity() {
 
     if (vpa && window.AndroidBridge) {
       var name = (document.title || '').split(/[|-]/)[0].trim();
-      window.AndroidBridge.onMerchantDetected(JSON.stringify({ vpa: vpa, name: name }));
+      var mm = t.match(/(?:Merchant\s*ID|MID)\s*[:\-]?\s*([A-Za-z0-9]{10,40})/i);
+      window.AndroidBridge.onMerchantDetected(JSON.stringify({ vpa: vpa, name: name, mid: mm ? mm[1] : '' }));
     }
   } catch (e) {
     if (window.AndroidBridge) window.AndroidBridge.onDetectError(String(e));

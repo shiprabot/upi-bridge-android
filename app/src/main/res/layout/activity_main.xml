@@ -55,6 +55,12 @@
         android:layout_height="wrap_content"
         android:text="Allow background running (ignore battery optimization)" />
 
+    <Button
+        android:id="@+id/notifButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Enable payment detection (notification access)" />
+
     <TextView
         android:id="@+id/paytmStatusText"
         android:layout_width="match_parent"

@@ -35,3 +35,13 @@ Two things this does **not** do:
   Paytm's *signed* `/v3/order/status` API, which needs a Merchant Key from Paytm Business >
   Developer Settings and is meant to be called from a server (no phone or bridge needed at all),
   or (2) ask Paytm Business support what they recommend for automated status checks on your account.
+
+## How payments are confirmed now
+The app no longer calls Paytm's servers (Paytm answers those with "Access Denied").
+Instead it reads the "money received" notification that the Paytm app on this phone shows,
+and sends the amount to your Worker. The Worker marks an order paid only if exactly one
+pending order has exactly that amount (so keep amounts unique per order).
+
+Setup on the phone: install the app -> tap "Enable payment detection" and allow
+notification access -> tap "Login Paytm Business" (UPI ID is auto-detected from the QR and
+synced automatically) -> Start Bridge. Keep Paytm app notifications ON.

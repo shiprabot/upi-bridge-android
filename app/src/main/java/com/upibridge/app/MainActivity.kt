@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var batteryButton: Button
     private lateinit var paytmButton: Button
+    private lateinit var notifButton: Button
     private lateinit var paytmStatusText: TextView
     private lateinit var logScroll: ScrollView
     private lateinit var logView: TextView
@@ -54,6 +55,7 @@ class MainActivity : Activity() {
         statusText = findViewById(R.id.statusText)
         batteryButton = findViewById(R.id.batteryButton)
         paytmButton = findViewById(R.id.paytmButton)
+        notifButton = findViewById(R.id.notifButton)
         paytmStatusText = findViewById(R.id.paytmStatusText)
         logScroll = findViewById(R.id.logScroll)
         logView = findViewById(R.id.logView)
@@ -63,6 +65,7 @@ class MainActivity : Activity() {
 
         toggleButton.setOnClickListener { onToggle() }
         batteryButton.setOnClickListener { askBatteryExemption() }
+        notifButton.setOnClickListener { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         paytmButton.setOnClickListener { startActivity(Intent(this, PaytmLoginActivity::class.java)) }
     }
 
@@ -152,11 +155,15 @@ class MainActivity : Activity() {
 
         val mid = prefs.getString("paytm_mid", "") ?: ""
         val vpa = prefs.getString("paytm_vpa", "") ?: ""
-        paytmStatusText.text = if (mid.isNotEmpty() && vpa.isNotEmpty()) {
-            "Paytm synced: MID " + (if (mid.length > 6) mid.take(3) + "***" + mid.takeLast(3) else "***") + "  UPI " + vpa
+        paytmStatusText.text = if (vpa.isNotEmpty()) {
+            "Paytm synced: UPI " + vpa
         } else {
             "Not synced yet - tap \"Login Paytm Business\" below"
         }
+
+        val listenerOn = android.provider.Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+            ?.contains(packageName) == true
+        notifButton.text = if (listenerOn) "Payment detection: ON (reading Paytm notifications)" else "Enable payment detection (notification access)"
 
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         batteryButton.text = if (pm.isIgnoringBatteryOptimizations(packageName)) {

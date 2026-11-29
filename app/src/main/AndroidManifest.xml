@@ -41,6 +41,16 @@
                 android:value="Polls the owner's own payment gateway and verifies UPI payments from the owner's phone" />
         </service>
 
+        <service
+            android:name=".PaytmNotificationListener"
+            android:exported="true"
+            android:label="UPI Bridge payment listener"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

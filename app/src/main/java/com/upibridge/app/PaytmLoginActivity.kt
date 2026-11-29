@@ -191,10 +191,29 @@ class PaytmLoginActivity : Activity() {
 (function() {
   try {
     var t = document.body ? document.body.innerText : '';
-    var m = t.match(/[A-Za-z0-9._-]{3,64}@(paytm|paytmqr|ybl|axisb|icici|hdfcbank|sbi|yesbank)[A-Za-z0-9]*/i);
-    if (m && window.AndroidBridge) {
+    var vpa = null;
+
+    // Preferred: Paytm shows it right after a "UPI ID:" label, whatever the handle (@paytm,
+    // @pty, @ybl, a bank name, etc.) - this does not need to guess the list of possible handles.
+    var labeled = t.match(/UPI\s*ID\s*[:\-]?\s*([A-Za-z0-9._-]{3,64}@[A-Za-z][A-Za-z0-9]{1,20})/i);
+    if (labeled) {
+      vpa = labeled[1];
+    } else {
+      // Fallback: scan for anything VPA-shaped, but skip matches that look like an email
+      // address (name@domain.tld) by checking what follows the match.
+      var re = /[A-Za-z0-9._-]{3,64}@[A-Za-z][A-Za-z0-9]{1,20}/g;
+      var m;
+      while ((m = re.exec(t)) !== null) {
+        var after = t.slice(re.lastIndex, re.lastIndex + 5);
+        if (/^\.[a-zA-Z]{2,4}\b/.test(after)) continue;
+        vpa = m[0];
+        break;
+      }
+    }
+
+    if (vpa && window.AndroidBridge) {
       var name = (document.title || '').split(/[|-]/)[0].trim();
-      window.AndroidBridge.onMerchantDetected(JSON.stringify({ vpa: m[0], name: name }));
+      window.AndroidBridge.onMerchantDetected(JSON.stringify({ vpa: vpa, name: name }));
     }
   } catch (e) {
     if (window.AndroidBridge) window.AndroidBridge.onDetectError(String(e));
